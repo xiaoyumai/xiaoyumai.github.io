@@ -2,7 +2,8 @@
   作品数据维护文件：同时被 index.html（主页作品区）与 works.html（下载中心页）引用。
   添加 / 修改作品只需在本文件维护一次，两个页面自动同步。
   维护方法：复制花括号中的一整段（含末尾逗号）+ 修改引号内容；
-  hidden: true 隐藏、false 显示；files 留空 [] 时显示"即将上传"。
+  hidden: true 隐藏、false 显示；featured: true 进入首页与下载页顶部的精选金框
+  （最多展示 3 个，按日期新到旧取，不足 3 个显示"虚位以待"占位）；files 留空 [] 时显示"即将上传"。
   各文件命名约定：works/wn.pdf（分析报告）、works/en.xlsx（数据底稿）、
   works/fpn.pdf（个人复盘）、works/covers/cn.jpg（封面）。
 */
@@ -14,9 +15,11 @@
        title / titleEn：作品的中 / 英文标题；desc / descEn：一句话中 / 英文说明。
        tags：标签数组，每项 zh 为中文、en 为英文，可增减。
        files：多文件列表。文件放进 works/ 文件夹（命名自定，建议英文小写），再复制一段
-       { label: "按钮中文名", labelEn: "Button Name", path: "works/file-name.pdf" }，
+       { label: "按钮中文名", labelEn: "Button Name", path: "works/file-name.pdf", saveAs: "存盘文件名.pdf" }，
+       saveAs 可省略：省略时下载名 = label/labelEn + 原扩展名；填写后下载名以 saveAs 为准（显示文字仍用 label）。
        填入按钮中英文名和文件路径即可；文件数量不限。files: [] 时显示“即将上传 / Coming soon”。
        date：真实日期，格式 YYYY-MM-DD，用于自动倒序排列；dateLabel：卡片显示的日期占位。
+       featured：true 时进入精选金框（首页与下载页顶部，最多取日期最新的 3 个；不足显示占位）。
     ========================================================== */
     const works = [
       {
@@ -27,9 +30,9 @@
         descEn: "A cross-company analysis of revenue recognition, profit-to-cash-flow gaps and competitive investment, concluding with JD.com’s food-delivery and instant-retail strategy.",
         tags: [{ zh: "行业研究", en: "Industry Research" }, { zh: "财务对比", en: "Financial Benchmarking" }, { zh: "现金流分析", en: "Cash Flow Analysis" }],
         files: [
-          { label: "分析报告", labelEn: "Analysis Report", path: "works/w1.pdf" },
-          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e1.xlsx" },
-          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp1.pdf" }
+          { label: "分析报告", labelEn: "Analysis Report", path: "works/w1.pdf", saveAs: "【作品1】：分析文档.pdf" },
+          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e1.xlsx", saveAs: "【作品1】：数据底稿.xlsx" },
+          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp1.pdf", saveAs: "【作品1】：个人复盘.pdf" }
         ],
         date: "2026-09-22",
         dateLabel: "2026.09"
@@ -42,9 +45,9 @@
         descEn: "Analyzes margin compression, rigid expenses, cash flow and receivables against two peers, with scenario analysis supporting a shift away from profit-for-growth.",
         tags: [{ zh: "经营分析", en: "Business Analysis" }, { zh: "同业对标", en: "Peer Benchmarking" }, { zh: "情景测算", en: "Scenario Analysis" }],
         files: [
-          { label: "分析报告", labelEn: "Analysis Report", path: "works/w2.pdf" },
-          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e2.xlsx" },
-          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp2.pdf" }
+          { label: "分析报告", labelEn: "Analysis Report", path: "works/w2.pdf", saveAs: "【作品2】：分析文档.pdf" },
+          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e2.xlsx", saveAs: "【作品2】：数据底稿.xlsx" },
+          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp2.pdf", saveAs: "【作品2】：个人复盘.pdf" }
         ],
         date: "2026-10-12",
         dateLabel: "2026.10"
@@ -57,9 +60,9 @@
         descEn: "Benchmarks Bestore against two snack-food peers across margins, promotion, store contraction and cash conversion, with falsifiable indicators for the recovery thesis.",
         tags: [{ zh: "财报分析", en: "Financial Analysis" }, { zh: "渠道分析", en: "Channel Analysis" }, { zh: "盈利质量", en: "Earnings Quality" }],
         files: [
-          { label: "分析报告", labelEn: "Analysis Report", path: "works/w3.pdf" },
-          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e3.xlsx" },
-          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp3.pdf" }
+          { label: "分析报告", labelEn: "Analysis Report", path: "works/w3.pdf", saveAs: "【作品3】：分析文档.pdf" },
+          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e3.xlsx", saveAs: "【作品3】：数据底稿.xlsx" },
+          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp3.pdf", saveAs: "【作品3】：个人复盘.pdf" }
         ],
         date: "2026-10-20",
         dateLabel: "2026.10"
@@ -72,9 +75,9 @@
         descEn: "Separates reporting effects from operating issues through peer benchmarking, analyzing the 2024 loss, asset contraction, administrative costs and staffing.",
         tags: [{ zh: "财报分析", en: "Financial Analysis" }, { zh: "利润拆解", en: "Profit Decomposition" }, { zh: "同业对标", en: "Peer Benchmarking" }],
         files: [
-          { label: "分析报告", labelEn: "Analysis Report", path: "works/w4.pdf" },
-          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e4.xlsx" },
-          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp4.pdf" }
+          { label: "分析报告", labelEn: "Analysis Report", path: "works/w4.pdf", saveAs: "【作品4】：分析文档.pdf" },
+          { label: "数据底稿", labelEn: "Data Workpapers", path: "works/e4.xlsx", saveAs: "【作品4】：数据底稿.xlsx" },
+          { label: "个人复盘", labelEn: "Personal Retrospective", path: "works/fp4.pdf", saveAs: "【作品4】：个人复盘.pdf" }
         ],
         date: "2026-11-02",
         dateLabel: "2026.11"

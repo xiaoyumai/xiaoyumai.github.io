@@ -2,6 +2,8 @@
 <!--
 维护方法：作品、证书、友链分别复制 works、certs、friends 数组一段并修改引号内容；静态双语改 data-zh、data-en，默认语言改 defaultLanguage。
 实习开关：showInternship = false 时隐藏，有真实实习后改为 true 并填写内容；友链开关：showFriends = false 时隐藏，补充真实友链后改为 true。作品开关：每个作品带 hidden 字段，true 隐藏、false 显示，当前启用 4 个、备用 21 个。
+精选金框：works-data.js 中 featured: true 的作品进入作品区顶部金框（最多 3 个，按日期新到旧取，不足显示"虚位以待"占位）；
+作品排序：作品区金框下方有"最新优先 / 最早优先"切换按钮。
 根目录与 assets 清单：index.html、works.html（下载中心页）、works-data.js（作品数据，主页与下载页共用）、assets/resume-zh.pdf（中文简历）、assets/resume-en.pdf（英文简历）、assets/p.jpg。
 第 n 个作品文件：works/wn.pdf（分析报告）、works/en.xlsx（数据底稿）、works/fpn.pdf（个人复盘）、works/covers/cn.jpg（封面）。当前共 4 个作品。
 友链头像：covers/fn.png；当前友链模块默认隐藏，添加真实信息后开启。
@@ -166,6 +168,9 @@
     .button:active { transform: translateY(0); }
     .button-primary { background: var(--button-bg); color: var(--button-text); }
     .button-primary:hover { background: var(--primitive-navy-deep); }
+    .button-cta { position: relative; min-height: 56px; padding: 15px 26px; font-size: 16.5px; }
+    .button-cta::after { content: ""; position: absolute; inset: -4px; border: 2px solid rgba(8, 45, 79, 0.5); border-radius: 6px; animation: cta-ping 2.4s ease-out infinite; pointer-events: none; }
+    @keyframes cta-ping { 0% { transform: scale(0.97); opacity: 0.85; } 70% { transform: scale(1.06); opacity: 0; } 100% { transform: scale(1.06); opacity: 0; } }
     .button-secondary { background: rgba(250, 250, 248, 0.55); color: var(--accent-primary); border-color: #BCC8CE; }
     .button-secondary:hover { background: var(--accent-primary); color: var(--text-on-dark); border-color: var(--accent-primary); }
     .hero-note { padding: 24px 0 4px; border-top: 1px solid #AEBBC2; }
@@ -255,6 +260,46 @@
     .text-button svg { width: 17px; height: 17px; }
     .works-more { display: flex; justify-content: center; margin-top: 36px; }
     .works-more[hidden] { display: none; }
+
+    /* 精选金框与作品排序 */
+    .works-featured { margin-bottom: 30px; padding: 22px; border: 1px solid rgba(201, 162, 39, 0.62); background: rgba(201, 162, 39, 0.07); }
+    .featured-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 18px; }
+    .featured-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid #C9A227; color: #E3C766; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; }
+    .featured-note { color: #D8E2E9; font-size: 13.5px; }
+    .featured-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .featured-slot { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px; background: var(--surface-page); border: 1px solid rgba(201, 162, 39, 0.5); color: var(--text-primary); }
+    .featured-slot.empty { align-items: center; justify-content: center; min-height: 200px; border-style: dashed; background: transparent; color: #E3C766; text-align: center; gap: 8px; }
+    .featured-rank { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 2px 9px; background: #C9A227; color: #052139; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; }
+    .featured-slot.empty .featured-rank { position: static; background: transparent; border: 1px solid #C9A227; color: inherit; font-size: 13px; }
+    .featured-cover { aspect-ratio: 16 / 9; overflow: hidden; background: #E8EEF2; border-bottom: 1px solid var(--border-default); margin: -16px -16px 12px; }
+    .featured-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .featured-empty-title { font-family: var(--font-serif); font-size: 20px; }
+    .featured-empty-desc { font-size: 12.5px; opacity: 0.85; }
+    .featured-date { color: var(--text-secondary); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; }
+    .featured-title { margin-top: 6px; color: var(--accent-primary); font-size: 16.5px; line-height: 1.45; }
+    .featured-desc { margin-top: 6px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .featured-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; padding-top: 12px; }
+    .featured-actions .text-button { min-height: 38px; font-size: 13px; }
+    .works-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+    .toolbar-label { color: #C6D3DC; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; }
+    .sort-btn { min-height: 38px; padding: 6px 15px; border: 1px solid #6E8394; background: transparent; color: var(--text-on-dark); font-size: 13px; font-weight: 600; transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out; }
+    .sort-btn:hover { border-color: #C6D3DC; }
+    .sort-btn.active { background: var(--surface-page); color: var(--accent-primary); border-color: var(--surface-page); }
+    @media (max-width: 899px) {
+      .works-featured { padding: 14px; }
+      .featured-grid { gap: 10px; }
+      .featured-slot { padding: 10px; }
+      .featured-cover { display: none; }
+      .featured-slot.empty { min-height: 120px; }
+      .featured-title { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .featured-desc { display: none; }
+      .featured-actions { gap: 2px 10px; }
+      .featured-actions .text-button { min-height: 34px; font-size: 12px; }
+    }
+    @media (max-width: 420px) {
+      .featured-note { display: none; }
+      .featured-empty-desc { display: none; }
+    }
 
     /* 证书 */
     .certs-grid { display: grid; gap: 16px; }
@@ -399,12 +444,13 @@
       .lang-option { min-width: 32px; }
       .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero-actions .button { width: 100%; padding-inline: 10px; font-size: 14px; }
-      .hero-actions .button:first-child, .hero-actions .button:last-child { grid-column: 1 / -1; }
+      .hero-actions .button:first-child, .hero-actions .button:last-child, .hero-actions .button-cta { grid-column: 1 / -1; }
       .about-fact { grid-template-columns: 76px 1fr; }
       .contact-value { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
+      .button-cta::after { animation: none; opacity: 0; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .js .reveal { opacity: 1; transform: none; }
       .js .skill-fill { transform: scaleX(1); }
@@ -494,13 +540,9 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"/></svg>
               <span data-zh="下载简历 PDF" data-en="Download Résumé">下载简历 PDF</span>
             </a>
-            <a class="button button-primary" href="works.html" target="_blank" rel="noopener noreferrer">
+            <a class="button button-primary button-cta" href="works.html" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"/></svg>
               <span data-zh="下载作品" data-en="Downloadable Works">下载作品</span>
-            </a>
-            <a class="button button-secondary" href="#certificates">
-              <span data-zh="专业证书" data-en="Credentials">专业证书</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
             </a>
             <a class="button button-secondary" href="#contact">
               <span data-zh="联系我" data-en="Contact Me">联系我</span>
@@ -616,6 +658,18 @@
           <h2 class="section-title" id="worksTitle" data-zh="用作品证明分析能力" data-en="Evidence of analytical thinking">用作品证明分析能力</h2>
           <p class="section-intro" data-zh="四项独立研究覆盖电商平台、消费电子、休闲零食与游戏行业；每项均附分析报告、数据底稿与个人复盘。" data-en="Four independent studies spanning e-commerce, consumer electronics, snacks and gaming, each with a report, supporting workpapers and a retrospective. Reports are written in Chinese.">四项独立研究覆盖电商平台、消费电子、休闲零食与游戏行业；每项均附分析报告、数据底稿与个人复盘。</p>
         </div>
+        <div class="works-featured reveal">
+          <div class="featured-head">
+            <span class="featured-badge" data-zh="精选 · TOP 3" data-en="FEATURED · TOP 3">精选 · TOP 3</span>
+            <p class="featured-note" data-zh="我最自信的三份作品，优先展示；在 works-data.js 中把作品的 featured 改为 true 即可上榜。" data-en="My three most confident works, shown first. Set featured: true in works-data.js to fill a slot.">我最自信的三份作品，优先展示；在 works-data.js 中把作品的 featured 改为 true 即可上榜。</p>
+          </div>
+          <div class="featured-grid" id="featuredGrid"></div>
+        </div>
+        <div class="works-toolbar reveal" role="group" aria-label="作品排序" data-zh-aria="作品排序" data-en-aria="Sort works">
+          <span class="toolbar-label" data-zh="排序" data-en="SORT">排序</span>
+          <button class="sort-btn active" type="button" data-sort="desc" aria-pressed="true" data-zh="最新优先" data-en="Newest first">最新优先</button>
+          <button class="sort-btn" type="button" data-sort="asc" aria-pressed="false" data-zh="最早优先" data-en="Oldest first">最早优先</button>
+        </div>
         <div class="works-grid" id="worksGrid" aria-live="polite"></div>
         <div class="works-more" id="worksMore">
           <button class="button button-secondary" id="viewAllWorks" type="button" aria-expanded="false" aria-controls="worksGrid">
@@ -721,7 +775,7 @@
         <div class="contact-heading reveal">
           <p class="section-label" data-zh="联系 / CONTACT" data-en="CONTACT / GET IN TOUCH">联系 / CONTACT</p>
           <h2 class="section-title" id="contactTitle" data-zh="期待与你交流一个值得分析的问题" data-en="Let’s discuss a problem worth solving">期待与你交流一个值得分析的问题</h2>
-          <p class="contact-intro" data-zh="欢迎就财务分析、财务 BP 实习或校招机会与我联系，也欢迎交流作品中的分析方法与结论。" data-en="I'm open to internship and graduate opportunities in financial analysis and FP&A, as well as conversations about the methods and findings behind my projects.">欢迎就财务分析、财务 BP 实习或校招机会与我联系，也欢迎交流作品中的分析方法与结论。</p>
+          <p class="contact-intro" data-zh="欢迎就财务分析、财务 BP 实习或校招机会与我联系，也欢迎交流作品中的分析方法与结论。" data-en="I’m open to internship and graduate opportunities in financial analysis and FP&A, as well as conversations about the methods and findings behind my projects.">欢迎就财务分析、财务 BP 实习或校招机会与我联系，也欢迎交流作品中的分析方法与结论。</p>
         </div>
         <div class="contact-grid reveal">
           <div class="contact-item">
@@ -817,10 +871,13 @@
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let currentLanguage = defaultLanguage;
     let showAllWorks = false;
+    let worksSort = "desc";
+    const featuredCount = 3;
     let toastTimer = null;
     let revealObserver = null;
 
     const worksGrid = document.getElementById("worksGrid");
+    const featuredGrid = document.getElementById("featuredGrid");
     const certsGrid = document.getElementById("certsGrid");
     const friendsGrid = document.getElementById("friendsGrid");
     const worksMore = document.getElementById("worksMore");
@@ -891,7 +948,10 @@
     }
 
     function renderWorks() {
-      const sortedWorks = works.filter(work => !work.hidden).sort((a, b) => new Date(b.date) - new Date(a.date));
+      const sortedWorks = works.filter(work => !work.hidden).sort((a, b) => {
+        const diff = new Date(b.date) - new Date(a.date);
+        return worksSort === "desc" ? diff : -diff;
+      });
       const visibleWorks = showAllWorks ? sortedWorks : sortedWorks.slice(0, 6);
       worksGrid.replaceChildren();
 
@@ -953,6 +1013,66 @@
       observeReveals(worksGrid);
     }
 
+    function renderFeatured() {
+      const featured = works
+        .filter(work => work.featured && !work.hidden)
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, featuredCount);
+      featuredGrid.replaceChildren();
+
+      for (let i = 0; i < featuredCount; i++) {
+        const work = featured[i];
+        const slot = createElement("div", "featured-slot reveal");
+        const rank = createElement("span", "featured-rank", "TOP " + (i + 1));
+
+        if (!work) {
+          slot.classList.add("empty");
+          const title = createElement("p", "featured-empty-title", currentLanguage === "zh" ? "虚位以待" : "Open Slot");
+          const hint = createElement("p", "featured-empty-desc", currentLanguage === "zh"
+            ? "在 works-data.js 中把作品的 featured 改为 true"
+            : "Set featured: true for a work in works-data.js");
+          slot.append(rank, title, hint);
+          featuredGrid.appendChild(slot);
+          continue;
+        }
+
+        const titleText = currentLanguage === "zh" ? work.title : work.titleEn;
+        const cover = createElement("div", "featured-cover");
+        if (work.cover && work.cover.trim()) {
+          const image = document.createElement("img");
+          image.src = work.cover;
+          image.alt = titleText;
+          image.loading = "lazy";
+          image.addEventListener("error", () => cover.replaceChildren(createCoverArt(i)), { once: true });
+          cover.appendChild(image);
+        } else {
+          cover.appendChild(createCoverArt(i));
+        }
+
+        const body = createElement("div", "featured-body");
+        const date = createElement("time", "featured-date", work.dateLabel || work.date.slice(0, 7).replace("-", "."));
+        date.dateTime = work.date;
+        const heading = createElement("h3", "featured-title", titleText);
+        const desc = createElement("p", "featured-desc", currentLanguage === "zh" ? work.desc : work.descEn);
+        const actions = createElement("div", "featured-actions");
+        const detailButton = createElement("button", "text-button");
+        detailButton.type = "button";
+        detailButton.appendChild(createElement("span", "", currentLanguage === "zh" ? "查看详情" : "Details"));
+        detailButton.appendChild(createArrowIcon());
+        detailButton.addEventListener("click", () => openWorkModal(work));
+        const downloadButton = createElement("button", "text-button");
+        downloadButton.type = "button";
+        downloadButton.appendChild(createElement("span", "", currentLanguage === "zh" ? "一键下载" : "Download All"));
+        downloadButton.appendChild(createArrowIcon());
+        downloadButton.addEventListener("click", () => downloadAllFiles(work));
+        actions.append(detailButton, downloadButton);
+        body.append(date, heading, desc, actions);
+        slot.append(rank, cover, body);
+        featuredGrid.appendChild(slot);
+      }
+      observeReveals(featuredGrid);
+    }
+
     /* ==================== 作品详情弹窗与打包下载 ==================== */
     const workModal = document.getElementById("workModal");
     const modalTitle = document.getElementById("modalTitle");
@@ -987,7 +1107,7 @@
         nameWrap.append(icon, createElement("span", "", currentLanguage === "zh" ? file.label : file.labelEn));
         const link = createElement("a", "text-button");
         link.href = file.path;
-        link.download = "";
+        link.download = file.saveAs || ((currentLanguage === "zh" ? file.label : file.labelEn) + file.path.slice(file.path.lastIndexOf(".")));
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.appendChild(createElement("span", "", currentLanguage === "zh" ? "下载" : "Download"));
@@ -1028,7 +1148,7 @@
           const response = await fetch(file.path);
           if (!response.ok) throw new Error("HTTP " + response.status);
           const blob = await response.blob();
-          zip.file(file.path.split("/").pop(), blob);
+          zip.file(file.saveAs || ((currentLanguage === "zh" ? file.label : file.labelEn) + file.path.slice(file.path.lastIndexOf("."))), blob);
         } catch (error) {
           failed.push(currentLanguage === "zh" ? file.label : file.labelEn);
         }
@@ -1156,6 +1276,7 @@
       resumeButton.setAttribute("download", currentLanguage === "zh" ? "买晓宇-简历.pdf" : "Xiaoyu Mai - Resume.pdf");
 
       renderWorks();
+      renderFeatured();
       renderCerts();
       renderFriends();
       saveLanguage(currentLanguage);
@@ -1163,6 +1284,18 @@
 
     document.querySelectorAll(".lang-option").forEach(button => {
       button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+    });
+
+    document.querySelectorAll(".sort-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        worksSort = button.dataset.sort;
+        document.querySelectorAll(".sort-btn").forEach(btn => {
+          const active = btn === button;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+        renderWorks();
+      });
     });
 
     viewAllWorks.addEventListener("click", () => {
