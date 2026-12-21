@@ -17,6 +17,7 @@
       --primitive-line: #D9DEDF;
       --accent-primary: var(--primitive-navy);
       --radius-small: 3px;
+      --radius-medium: 8px;
       --container: 1180px;
       --font-sans: "Aptos", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --font-serif: Georgia, "Songti SC", "STSong", "SimSun", serif;
@@ -26,6 +27,7 @@
     a { color: inherit; text-decoration: none; }
     p, h1, h2 { margin: 0; }
     button { font: inherit; cursor: pointer; }
+    [hidden] { display: none !important; }
     :focus-visible { outline: 3px solid #356A92; outline-offset: 4px; }
     .container { width: calc(100% - 40px); max-width: var(--container); margin-inline: auto; }
 
@@ -82,15 +84,38 @@
     .sort-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
     .sort-btn.active { background: var(--primitive-navy); border-color: var(--primitive-navy); color: var(--primitive-paper); }
 
+    /* 作品详情弹窗与卡片按钮 */
+    .modal-overlay { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(5, 25, 43, 0.55); opacity: 0; visibility: hidden; transition: opacity 200ms ease-out, visibility 200ms; }
+    .modal-overlay.is-open { opacity: 1; visibility: visible; }
+    .modal-dialog { width: min(560px, 100%); max-height: min(80dvh, 640px); overflow: auto; background: var(--primitive-paper); border-radius: var(--radius-medium); box-shadow: 0 24px 64px rgba(5, 25, 43, 0.35); padding: 28px; transform: translateY(14px); transition: transform 200ms ease-out; }
+    .modal-overlay.is-open .modal-dialog { transform: translateY(0); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .modal-title { margin: 0; color: var(--accent-primary); font-size: 20px; line-height: 1.45; }
+    .modal-close { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border: 1px solid var(--primitive-line); border-radius: var(--radius-small); background: transparent; color: var(--accent-primary); font-size: 20px; }
+    .modal-close:hover { background: #F1F0EC; }
+    .modal-desc { margin-top: 12px; color: var(--primitive-slate); font-size: 14px; }
+    .modal-files { list-style: none; display: grid; gap: 10px; margin: 20px 0 0; padding: 0; }
+    .modal-file { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; border: 1px solid var(--primitive-line); border-radius: var(--radius-small); }
+    .modal-file-name { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--primitive-ink); font-size: 14px; font-weight: 600; }
+    .modal-file-name svg { width: 18px; height: 18px; color: var(--accent-primary); flex: 0 0 auto; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+    .text-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--accent-primary); border-radius: var(--radius-small); background: transparent; color: var(--accent-primary); font-size: 13.5px; font-weight: 700; transition: background-color 160ms ease-out, color 160ms ease-out; }
+    .text-btn:hover { background: var(--accent-primary); color: var(--primitive-paper); }
+    .text-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .card-actions .text-btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+
     /* 作品：卡片网格（手机端双列紧凑模式；≥520px 三列；<340px 回退单列保底） */
     .works-list { display: grid; gap: 18px; padding: 36px 0 64px; }
     @media (max-width: 639px) {
-      .works-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 24px 0 48px; }
+      .works-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 24px 0 48px; grid-auto-rows: 1fr; }
       .work-row { padding: 12px; gap: 7px; }
       .work-date { font-size: 10.5px; }
-      .work-title { font-size: 14px; }
+      .work-title { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .work-tags { display: none; }
-      .work-desc { font-size: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .work-desc { display: none; }
+      .card-actions { gap: 6px; }
+      .card-actions .text-btn { min-height: 36px; font-size: 12.5px; }
       .file-line { display: none; }
       .zip-btn { min-height: 36px; padding: 6px 10px; font-size: 12.5px; }
       .hero-band { padding: 34px 0 28px; }
@@ -197,6 +222,20 @@
     </footer>
   </main>
 
+  <div class="modal-overlay" id="workModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <ul class="modal-files" id="modalFiles"></ul>
+      <div class="modal-foot">
+        <button class="text-btn" id="modalDownloadAll" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -219,6 +258,8 @@
         partial: "部分文件未打包：",
         allFail: "所有文件都获取失败，请确认文件已上传",
         libFail: "打包组件加载失败，请逐个下载",
+        saveStart: "开始下载",
+        details: "查看详情",
         featBadge: "精选 · TOP 3",
         featNote: "我最自信的三份作品，优先展示；在 works-data.js 中把作品的 featured 改为 true 即可上榜。",
         sortLabel: "排序",
@@ -244,6 +285,8 @@
         partial: "Some files skipped: ",
         allFail: "All files failed to load. Please confirm they are uploaded.",
         libFail: "Packing library failed to load. Please download individually.",
+        saveStart: "Download starting",
+        details: "View Details",
         featBadge: "FEATURED · TOP 3",
         featNote: "My three most confident works, shown first. Set featured: true in works-data.js to fill a slot.",
         sortLabel: "SORT",
@@ -312,6 +355,26 @@
       showToast(failed.length === 0 ? t("done") : t("partial") + failed.join(lang === "zh" ? "、" : ", "));
     }
 
+    async function downloadSingleFile(file) {
+      const saveName = file.saveAs || ((lang === "zh" ? file.label : file.labelEn) + file.path.slice(file.path.lastIndexOf(".")));
+      try {
+        const response = await fetch(file.path);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = saveName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(t("saveStart"));
+      } catch (error) {
+        window.open(file.path, "_blank", "noopener");
+      }
+    }
+
     function render() {
       document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
       document.title = lang === "zh" ? "下载作品｜买晓宇" : "Downloadable Works | Xiaoyu Mai";
@@ -358,37 +421,24 @@
         desc.textContent = lang === "zh" ? work.desc : work.descEn;
         row.appendChild(desc);
 
-        /* 第三行：文件下载链接 */
+        /* 第三行：查看详情 + 一键下载 */
         if (Array.isArray(work.files) && work.files.length > 0) {
-          const fileLine = document.createElement("div");
-          fileLine.className = "file-line";
-          work.files.forEach((file, i) => {
-            if (i > 0) {
-              const sep = document.createElement("span");
-              sep.className = "file-sep";
-              sep.textContent = "/";
-              sep.setAttribute("aria-hidden", "true");
-              fileLine.appendChild(sep);
-            }
-            const chip = document.createElement("a");
-            chip.className = "file-chip";
-            chip.href = file.path;
-            chip.download = file.saveAs || ((lang === "zh" ? file.label : file.labelEn) + file.path.slice(file.path.lastIndexOf(".")));
-            chip.target = "_blank";
-            chip.rel = "noopener noreferrer";
-            chip.innerHTML = downloadIcon() + "<span></span>";
-            chip.lastElementChild.textContent = lang === "zh" ? file.label : file.labelEn;
-            fileLine.appendChild(chip);
-          });
-          row.appendChild(fileLine);
-
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+          const detailBtn = document.createElement("button");
+          detailBtn.type = "button";
+          detailBtn.className = "text-btn";
+          detailBtn.innerHTML = "<span></span>";
+          detailBtn.lastElementChild.textContent = t("details");
+          detailBtn.addEventListener("click", () => openWorkModal(work));
           const zipBtn = document.createElement("button");
-          zipBtn.className = "zip-btn";
+          zipBtn.className = "text-btn";
           zipBtn.type = "button";
           zipBtn.innerHTML = downloadIcon() + "<span></span>";
           zipBtn.lastElementChild.textContent = t("zip").replace("{n}", work.files.length);
           zipBtn.addEventListener("click", () => downloadAllFiles(work));
-          row.appendChild(zipBtn);
+          actions.append(detailBtn, zipBtn);
+          row.appendChild(actions);
         } else {
           const soon = document.createElement("p");
           soon.className = "soon";
@@ -398,6 +448,57 @@
         worksList.appendChild(row);
       });
     }
+
+    /* 作品详情弹窗 */
+    const workModal = document.getElementById("workModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalFiles = document.getElementById("modalFiles");
+    const modalDownloadAll = document.getElementById("modalDownloadAll");
+    const modalClose = document.getElementById("modalClose");
+    let currentModalWork = null;
+
+    function openWorkModal(work) {
+      currentModalWork = work;
+      modalTitle.textContent = lang === "zh" ? work.title : work.titleEn;
+      modalDesc.textContent = lang === "zh" ? work.desc : work.descEn;
+      modalDownloadAll.textContent = t("zip").replace("{n}", work.files.length);
+      modalFiles.replaceChildren();
+      work.files.forEach(file => {
+        const item = document.createElement("li");
+        item.className = "modal-file";
+        const nameWrap = document.createElement("span");
+        nameWrap.className = "modal-file-name";
+        nameWrap.innerHTML = downloadIcon() + "<span></span>";
+        nameWrap.lastElementChild.textContent = lang === "zh" ? file.label : file.labelEn;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "text-btn";
+        btn.innerHTML = downloadIcon() + "<span></span>";
+        btn.lastElementChild.textContent = t("download");
+        btn.addEventListener("click", () => downloadSingleFile(file));
+        item.append(nameWrap, btn);
+        modalFiles.appendChild(item);
+      });
+      workModal.hidden = false;
+      requestAnimationFrame(() => workModal.classList.add("is-open"));
+    }
+
+    function closeWorkModal() {
+      workModal.classList.remove("is-open");
+      window.setTimeout(() => { workModal.hidden = true; currentModalWork = null; }, 200);
+    }
+
+    modalClose.addEventListener("click", closeWorkModal);
+    workModal.addEventListener("click", event => {
+      if (event.target === workModal) closeWorkModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !workModal.hidden) closeWorkModal();
+    });
+    modalDownloadAll.addEventListener("click", () => {
+      if (currentModalWork) downloadAllFiles(currentModalWork);
+    });
 
     function renderFeatured() {
       const featured = works
@@ -457,9 +558,15 @@
           zipBtn.className = "zip-btn";
           zipBtn.type = "button";
           zipBtn.innerHTML = downloadIcon() + "<span></span>";
+          const detailBtn = document.createElement("button");
+          detailBtn.className = "text-btn";
+          detailBtn.type = "button";
+          detailBtn.innerHTML = "<span></span>";
+          detailBtn.lastElementChild.textContent = t("details");
+          detailBtn.addEventListener("click", () => openWorkModal(work));
           zipBtn.lastElementChild.textContent = t("zip").replace("{n}", work.files.length);
           zipBtn.addEventListener("click", () => downloadAllFiles(work));
-          actions.appendChild(zipBtn);
+          actions.append(detailBtn, zipBtn);
         }
         body.append(date, heading, desc, actions);
         slot.appendChild(body);

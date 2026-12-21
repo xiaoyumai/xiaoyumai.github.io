@@ -1086,6 +1086,27 @@
       return name.replace(/[\\/:*?"<>|]/g, "-").slice(0, 80);
     }
 
+    async function downloadSingleFile(file) {
+      const saveName = file.saveAs || ((currentLanguage === "zh" ? file.label : file.labelEn) + file.path.slice(file.path.lastIndexOf(".")));
+      try {
+        const response = await fetch(file.path);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = saveName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(currentLanguage === "zh" ? "开始下载" : "Download starting");
+      } catch (error) {
+        /* fetch 不可用（如本地 file:// 预览）时退回直接打开 */
+        window.open(file.path, "_blank", "noopener");
+      }
+    }
+
     function openWorkModal(work) {
       modalWork = work;
       modalTitle.textContent = currentLanguage === "zh" ? work.title : work.titleEn;
@@ -1108,6 +1129,10 @@
         const link = createElement("a", "text-button");
         link.href = file.path;
         link.download = file.saveAs || ((currentLanguage === "zh" ? file.label : file.labelEn) + file.path.slice(file.path.lastIndexOf(".")));
+        link.addEventListener("click", event => {
+          event.preventDefault();
+          downloadSingleFile(file);
+        });
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.appendChild(createElement("span", "", currentLanguage === "zh" ? "下载" : "Download"));
