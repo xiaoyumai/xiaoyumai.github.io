@@ -167,9 +167,33 @@
 
     .toast { position: fixed; z-index: 80; left: 50%; bottom: 24px; width: max-content; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: var(--radius-small); background: var(--primitive-navy-deep); color: var(--primitive-paper); font-size: 14px; text-align: center; opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 180ms; }
     .toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    /* 笔墨背景：进入对应区域后笔自动画边框/坐标，内容随后浮现（内联动效，无外部依赖） */
+    :root { --ink-line: rgba(102, 122, 143, .5); }
+    #ink-layer { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 0; }
+    #ink-layer.ink-overlay { z-index: 2; }
+    #ink-layer svg { display: block; width: 100%; }
+    #ink-sentinel { position: absolute; left: 0; width: 2px; height: 2px; }
+    #ink-draw { fill: none; stroke: var(--ink-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    #ink-guide { fill: none; stroke: none; }
+    .ink-detail { fill: none; stroke: var(--ink-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .8s ease; }
+    .ink-detail.d2 { transition-delay: .15s; }
+    .ink-detail.d3 { transition-delay: .3s; }
+    .ink-detail.d4 { transition-delay: .45s; }
+    .ink-detail.show { opacity: 1; }
+    #pen-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 49; }
+    main { position: relative; z-index: 1; }
+    @media (max-width: 759px) { :root { --ink-line: rgba(102, 122, 143, .3); } }
   </style>
 </head>
 <body>
+  <div id="ink-layer" aria-hidden="true"><div id="ink-sentinel"></div><svg id="ink-svg"><path id="ink-guide" d=""/><path id="ink-draw" d=""/><path id="ink-d1" class="ink-detail d1" d=""/><path id="ink-d2" class="ink-detail d2" d=""/><path id="ink-d3" class="ink-detail d3" d=""/><path id="ink-d4" class="ink-detail d4" d=""/></svg></div>
+  <svg id="pen-layer" aria-hidden="true"><g id="pen" opacity="0">
+    <path d="M-4.8,-9 L0,0 L4.8,-9 Z" fill="#082D4F" stroke="#052139" stroke-width="1" stroke-linejoin="round"/>
+    <line x1="0" y1="-7" x2="0" y2="-2" stroke="#FAFAF8" stroke-width="1"/>
+    <rect x="-5" y="-37" width="10" height="28" rx="4.5" fill="#082D4F" stroke="#052139" stroke-width="1"/>
+    <circle cx="0" cy="-31" r="2.2" fill="#FAFAF8"/>
+  </g></svg>
+
   <header class="topbar">
     <div class="container bar-inner">
       <a class="brand" href="index.html">
@@ -595,6 +619,196 @@
     });
 
     render();
+  </script>
+
+  <script>
+  /* ============ 笔墨背景（两阶段：笔勾边框/坐标，内容浮现） ============
+     主页"经历"区右侧：笔勾出文档边框，文字与签名浮入；
+     下载页横幅右侧（深藏青底）：浅墨一笔画出"↓→"坐标，柱形依次浮现。
+     哨兵一进入视口（底部边缘）后约 0.5 秒开画；全页一支笔，不随滚轮、可回滚不擦除。 */
+  (function () {
+    "use strict";
+    var guide = document.getElementById("ink-guide");
+    var draw = document.getElementById("ink-draw");
+    var details = [document.getElementById("ink-d1"), document.getElementById("ink-d2"),
+                   document.getElementById("ink-d3"), document.getElementById("ink-d4")];
+    var pen = document.getElementById("pen");
+    var penParts = pen.children;
+    var penSvg = document.getElementById("pen-layer");
+    var inkSvg = document.getElementById("ink-svg");
+    var inkLayer = document.getElementById("ink-layer");
+    var sentinel = document.getElementById("ink-sentinel");
+    if (!guide || !draw || !pen || !sentinel || details.some(function (el) { return !el; })) return;
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var modeChart = !document.getElementById("about"); // false=首页文档；true=下载页柱形图
+    var vw, vh, dh, L = 0;
+    var active = false, drawn = false, animId = null, pendingId = null, io = null;
+
+    /* 画稿位置：主页取"经历"区，下载页取深藏青横幅 */
+    function measureZone() {
+      var el = modeChart ? document.querySelector(".hero-band") : document.getElementById("experience");
+      return el ? { top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight } : null;
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    /* 深色横幅上用浅墨 + 浅色笔 */
+    function stylePen(chart) {
+      if (chart) {
+        penParts[0].setAttribute("fill", "#E9EFF4");
+        penParts[1].setAttribute("stroke", "#082D4F");
+        penParts[2].setAttribute("fill", "#E9EFF4");
+        penParts[3].setAttribute("fill", "#082D4F");
+        var light = "rgba(233, 239, 244, .8)";
+        draw.style.stroke = light;
+        details.forEach(function (el) { el.style.stroke = light; });
+      } else {
+        penParts[0].setAttribute("fill", "#082D4F");
+        penParts[1].setAttribute("stroke", "#FAFAF8");
+        penParts[2].setAttribute("fill", "#082D4F");
+        penParts[3].setAttribute("fill", "#FAFAF8");
+        draw.style.stroke = "";
+        details.forEach(function (el) { el.style.stroke = ""; });
+      }
+    }
+
+    function buildArt() {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      if (pendingId) { clearTimeout(pendingId); pendingId = null; }
+      var zone = measureZone();
+      active = !!zone;
+      vw = window.innerWidth; vh = window.innerHeight;
+      dh = Math.max(document.documentElement.scrollHeight, vh + 1);
+      if (!active) { pen.setAttribute("opacity", 0); return; }
+      /* 画稿所在区都有整块底色，画层一律提到内容之上（pointer-events:none，不挡交互） */
+      inkLayer.classList.add("ink-overlay");
+      stylePen(modeChart);
+
+      var w, x0, frame, det = [];
+      if (modeChart) {
+        /* 下载页横幅右侧：一笔"↓→"画出纵轴+横轴，柱形随后浮现 */
+        w = Math.min(320, vw * 0.42);
+        x0 = vw - w - Math.max(48, vw * 0.05);
+        var yb = zone.bottom - 55;
+        frame = "M" + (x0+10) + "," + (yb-140) + "v140h" + (w-20);
+        var bw = Math.max(14, Math.min(40, (w - 60) / 5));
+        var gap = (w - 30 - 4 * bw) / 5;
+        [50, 80, 110, 140].forEach(function (hh, i) {
+          var bx = x0 + 15 + gap * (i + 1) + bw * i;
+          det.push("M" + bx + "," + yb + "v" + (-hh) + "h" + bw + "v" + hh + "z");
+        });
+      } else {
+        /* 主页"经历"区右下：文档边框 + 文字签名浮入 */
+        var desktop = vw >= 760;
+        w = desktop ? Math.min(400, vw * 0.32) : vw * 0.72;
+        // 桌面端画在右侧栏；想放左侧把 x0 改为 Math.max(48, vw * 0.05)
+        x0 = desktop ? vw - w - Math.max(48, vw * 0.05) : (vw - w) / 2;
+        var y2 = zone.bottom - 460;
+        frame = "M" + x0 + "," + y2 + "h" + w + "v200h" + (-w) + "z";
+        det.push("M" + (x0+38) + "," + (y2+42) + "h" + (w-76) + "M" + (x0+38) + "," + (y2+78) + "h" + (w-76));
+        det.push("M" + (x0+38) + "," + (y2+114) + "h" + (w-160) + "M" + (x0+38) + "," + (y2+150) + "h" + (w-110));
+        det.push("M" + (x0+38) + "," + (y2+180) + "c14,-18 28,-18 42,0s28,18 42,0s28,-18 42,0");
+        det.push("");
+      }
+
+      guide.setAttribute("d", frame);
+      draw.setAttribute("d", frame);
+      details.forEach(function (el, i) { el.setAttribute("d", det[i] || ""); });
+      L = guide.getTotalLength();
+      draw.style.strokeDasharray = L;
+      if (reduced) { drawn = true; }
+      draw.style.strokeDashoffset = drawn ? 0 : L;
+      details.forEach(function (el) { el.classList.toggle("show", drawn); });
+      pen.setAttribute("opacity", 0);
+      inkSvg.setAttribute("viewBox", "0 0 " + vw + " " + dh);
+      penSvg.setAttribute("viewBox", "0 0 " + vw + " " + vh);
+      sentinel.style.top = (zone.top - 200) + "px"; // 触发点大幅提前到上一区底部
+      armTrigger();
+    }
+
+    function armTrigger() {
+      if (!active || drawn || animId || pendingId) return;
+      if (reduced) {
+        draw.style.strokeDashoffset = 0;
+        details.forEach(function (el) { el.classList.add("show"); });
+        drawn = true;
+        return;
+      }
+      if ("IntersectionObserver" in window) {
+        if (!io) {
+          io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) { startDraw(); if (io) io.disconnect(); }
+            });
+          }, { threshold: 0 });
+        }
+        io.disconnect();
+        io.observe(sentinel);
+        /* 页面载入时已滚过触发线（如刷新落在页面中部）：立即补触发 */
+        if (sentinel.getBoundingClientRect().top <= window.innerHeight) {
+          startDraw();
+          io.disconnect();
+        }
+      } else {
+        window.addEventListener("scroll", fallbackCheck, { passive: true });
+        fallbackCheck();
+      }
+    }
+
+    function fallbackCheck() {
+      if (drawn || animId || pendingId) return;
+      var rect = sentinel.getBoundingClientRect();
+      if (rect.top <= window.innerHeight) startDraw();
+    }
+
+    function startDraw() {
+      if (drawn || animId || pendingId) return;
+      pendingId = setTimeout(function () {
+        pendingId = null;
+        if (drawn) return;
+        /* 慢速描边：约每秒 450px，夹在 2.2s ~ 4s 之间 */
+        var dur = Math.min(4000, Math.max(2200, L * 2.2));
+        var t0 = null;
+        function step(ts) {
+          if (t0 === null) t0 = ts;
+          var t = Math.min(1, (ts - t0) / dur);
+          var e = easeInOutCubic(t);
+          draw.style.strokeDashoffset = L * (1 - e);
+          if (t < 1) {
+            var g = e * L;
+            var pt = guide.getPointAtLength(g);
+            /* 笔图层固定在视口上，必须减掉滚动距离；笔尖固定指向左下角，不随画线方向旋转 */
+            var sy = window.scrollY || window.pageYOffset || 0;
+            pen.setAttribute("transform", "translate(" + pt.x + "," + (pt.y - sy) + ") rotate(45)");
+            pen.setAttribute("opacity", 1);
+            animId = requestAnimationFrame(step);
+          } else {
+            /* 画完：笔消失，内容依次浮现 */
+            drawn = true; animId = null;
+            pen.setAttribute("opacity", 0);
+            details.forEach(function (el) { el.classList.add("show"); });
+          }
+        }
+        animId = requestAnimationFrame(step);
+      }, 0);
+    }
+
+    var roTick = false;
+    if ("ResizeObserver" in window) {
+      /* 图片加载、切换语言等导致页面高度变化时，重排画稿 */
+      new ResizeObserver(function () {
+        if (roTick) return;
+        roTick = true;
+        requestAnimationFrame(function () { roTick = false; buildArt(); });
+      }).observe(document.body);
+    }
+
+    window.addEventListener("resize", buildArt);
+    window.addEventListener("load", buildArt);
+    buildArt();
+  })();
   </script>
 </body>
 </html>
