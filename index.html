@@ -505,7 +505,11 @@
     .ink-detail.show { opacity: 1; }
     #pen-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 49; }
     #main { position: relative; z-index: 1; }
-    @media (max-width: 759px) { :root { --ink-line: rgba(102, 122, 143, .3); } }
+    @media (max-width: 759px) {
+      /* 手机无空白边距、图案压正文：整体降不透明度，淡到不干扰阅读 */
+      :root { --ink-line: rgba(102, 122, 143, .18); }
+      #pen-layer { opacity: .7; }
+    }
   </style>
 </head>
 <body>
