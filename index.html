@@ -308,6 +308,7 @@
     .cert-icon { width: 34px; height: 34px; color: var(--accent-primary); }
     .cert-name { margin-top: 22px; color: var(--accent-primary); font-size: 19px; line-height: 1.45; }
     .cert-year { margin-top: 7px; color: var(--text-secondary); font-size: 14px; }
+    .cert-desc { margin-top: 8px; color: var(--text-secondary); font-size: 13.5px; line-height: 1.6; }
 
     /* 技能 */
     .skills-grid { display: grid; gap: 42px; }
@@ -563,7 +564,7 @@
           <p class="hero-kicker" data-zh="财务分析 · 财务 BP · 个人求职主页" data-en="FINANCIAL ANALYSIS · FINANCE BUSINESS PARTNER · PORTFOLIO">财务分析 · 财务 BP · 个人求职主页</p>
           <h1 class="hero-title" id="heroTitle" data-zh="买晓宇" data-en="Xiaoyu Mai">买晓宇</h1>
           <p class="hero-role" data-zh="以数据理解业务，以财务支持决策" data-en="Turning data into business insight and financial decisions">以数据理解业务，以财务支持决策</p>
-          <p class="hero-description" data-zh="河南师范大学财务管理本科在读，以四项独立公司与行业分析，训练从公开数据到业务判断的完整链路。" data-en="Financial Management undergraduate at Henan Normal University, building an end-to-end analytical workflow through four independent company and industry studies.">河南师范大学财务管理本科在读，以四项独立公司与行业分析，训练从公开数据到业务判断的完整链路。</p>
+          <p class="hero-description" data-zh="河南师范大学财务管理本科在读，CMA 全科通过、CDA L2 持证，以四项独立公司与行业分析，训练从公开数据到业务判断的完整链路。" data-en="Financial Management undergraduate at Henan Normal University, having passed both CMA exam parts (P1 450 · P2 450) and holding CDA Level II, building an end-to-end analytical workflow through four independent company and industry studies.">河南师范大学财务管理本科在读，CMA 全科通过、CDA L2 持证，以四项独立公司与行业分析，训练从公开数据到业务判断的完整链路。</p>
           <div class="hero-actions">
             <a class="button button-primary" id="resumeButton" href="assets/resume-zh.pdf" target="_blank" rel="noopener noreferrer" download="买晓宇-简历.pdf">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"/></svg>
@@ -878,8 +879,10 @@
     ========================================================== */
     const certs = [
       { name: "初级会计专业技术资格", nameEn: "Junior Accounting Professional Title (China)", year: "2025 年", yearEn: "2025", icon: "award" },
-      { name: "CMA 美国注册管理会计师（全科通过）", nameEn: "CMA — Both Exam Parts Passed", year: "P1 450 · P2 450（满分 500）", yearEn: "Part 1: 450 · Part 2: 450 (out of 500)", icon: "cma" },
-      { name: "CDA L2 数据分析师", nameEn: "CDA Level II Data Analyst", year: "2026 年", yearEn: "2026", icon: "chart" },
+      { name: "CMA 美国注册管理会计师（全科通过）", nameEn: "CMA — Both Exam Parts Passed", year: "P1 450 · P2 450（满分 500）", yearEn: "Part 1: 450 · Part 2: 450 (out of 500)", icon: "cma",
+        desc: "IMA 颁发的管理会计资格，覆盖财务规划、绩效与分析、战略财务管理，面向企业内部经营决策。", descEn: "Institute of Management Accountants certification covering planning, performance, analytics and strategic financial management — oriented to internal business decision-making." },
+      { name: "CDA L2 数据分析师", nameEn: "CDA Level II Data Analyst", year: "2026 年", yearEn: "2026", icon: "chart",
+        desc: "数据分析师等级认证（L2 为进阶级），覆盖数据清洗、建模、可视化与业务解读，面向经营分析场景。", descEn: "China's tiered data-analyst certification (Level II, proficiency tier) covering data preparation, modeling, visualization and business interpretation." },
       { name: "大学英语四级（CET-4）", nameEn: "College English Test Band 4 (CET-4)", year: "2025 年", yearEn: "2025", icon: "language" },
       { name: "全国计算机二级", nameEn: "National Computer Rank Examination (NCRE), Level 2", year: "2025 年", yearEn: "2025", icon: "computer" },
       { name: "CPA 备考中", nameEn: "Preparing for the Chinese CPA (CICPA) Exams", year: "会计 / 税法", yearEn: "Accounting / Taxation", icon: "book" }
@@ -1141,9 +1144,7 @@
       modalWork = work;
       modalTitle.textContent = currentLanguage === "zh" ? work.title : work.titleEn;
       modalDesc.textContent = currentLanguage === "zh" ? work.desc : work.descEn;
-      modalDownloadAll.textContent = currentLanguage === "zh"
-        ? `一键下载全部（${work.files.length} 个文件）`
-        : `Download All (${work.files.length} files)`;
+      modalDownloadAll.textContent = currentLanguage === "zh" ? "一键下载全部" : "Download All";
       modalFiles.replaceChildren();
       work.files.forEach(file => {
         const item = createElement("li", "modal-file");
@@ -1253,6 +1254,9 @@
         const name = createElement("h3", "cert-name", currentLanguage === "zh" ? cert.name : cert.nameEn);
         const year = createElement("p", "cert-year", currentLanguage === "zh" ? cert.year : cert.yearEn);
         card.append(icon, name, year);
+        if (cert.desc) {
+          card.appendChild(createElement("p", "cert-desc", currentLanguage === "zh" ? cert.desc : cert.descEn));
+        }
         certsGrid.appendChild(card);
       });
       observeReveals(certsGrid);
@@ -1395,6 +1399,7 @@
 
     /* ==================== 平滑锚点滚动与首屏淡出 ==================== */
     const heroGrid = document.querySelector(".hero-grid");
+    const heroSection = document.getElementById("home");
     const scrollCue = document.querySelector(".scroll-cue");
     let anchorScrollFrame = null;
 
@@ -1470,7 +1475,9 @@
         scrollCue.style.removeProperty("pointer-events");
         return;
       }
-      const progress = Math.min(Math.max(window.scrollY / (window.innerHeight * 0.68), 0), 1);
+      /* 淡出距离与首屏实际高度挂钩：手机端首屏内容常高于视口，按固定视口比例会没看完就淡没；无断点突变 */
+      const fadeRange = Math.max(window.innerHeight, heroSection.offsetHeight) * 0.85;
+      const progress = Math.min(Math.max(window.scrollY / fadeRange, 0), 1);
       heroGrid.style.opacity = String(1 - progress);
       heroGrid.style.transform = `translate3d(0, ${-32 * progress}px, 0)`;
       heroGrid.style.pointerEvents = progress > 0.9 ? "none" : "";

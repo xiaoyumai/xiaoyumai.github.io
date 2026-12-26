@@ -114,8 +114,8 @@
       .work-title { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .work-tags { display: none; }
       .work-desc { display: none; }
-      .card-actions { gap: 6px; }
-      .card-actions .text-btn { min-height: 36px; font-size: 12.5px; }
+      .card-actions { flex-direction: column; gap: 6px; }
+      .card-actions .text-btn { width: 100%; min-height: 32px; padding: 4px 8px; font-size: 12px; }
       .file-line { display: none; }
       .zip-btn { min-height: 36px; padding: 6px 10px; font-size: 12.5px; }
       .hero-band { padding: 34px 0 28px; }
@@ -281,7 +281,7 @@
         title: "下载作品",
         intro: "所有公开的作品分析材料集中在此：每份作品包含分析报告、数据底稿与个人复盘，可逐个下载，也可一键打包。",
         download: "下载",
-        zip: "一键下载（{n} 个文件）",
+        zip: "一键下载",
         packing: "正在打包，请稍候…",
         done: "打包完成，开始下载",
         partial: "部分文件未打包：",
@@ -308,7 +308,7 @@
         title: "Downloadable Works",
         intro: "All published analytical materials in one place: each work includes an analysis report, data workpapers and a personal retrospective. Download files individually or pack them in one click.",
         download: "Download",
-        zip: "Download all ({n} files)",
+        zip: "Download All",
         packing: "Packing files, please wait…",
         done: "Packed. Download starting.",
         partial: "Some files skipped: ",
