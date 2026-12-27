@@ -317,6 +317,7 @@
     .cert-flip.is-flipped .cert-inner { transform: rotateY(180deg); }
     .cert-back-open { align-self: flex-start; margin-top: 14px; min-height: 40px; font-size: 13px; color: #E9EFF4; }
     .cert-back-open:hover { color: #FFFFFF; }
+    .cert-detail-btn { margin-top: 14px; }
     @media (hover: none) {
       .cert-flip { cursor: pointer; }
     }
@@ -1323,12 +1324,19 @@
         const inner = createElement("div", "cert-inner");
         inner.append(front, back);
         flip.appendChild(inner);
-        /* 触屏设备没有悬停：点按翻面，再点背面的"查看详情"进弹窗 */
-        if (window.matchMedia("(hover: none)").matches) {
+        /* 触屏设备（hover 能力缺失或指针粗糙）：点按翻面 + 卡片下方直达弹窗按钮。
+           悬停旋转只存在于桌面端，触屏下图外的静态按钮不会有"悬空残影"问题。 */
+        if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
           flip.addEventListener("click", () => flip.classList.toggle("is-flipped"));
           flip.setAttribute("role", "button");
           flip.setAttribute("tabindex", "0");
           flip.setAttribute("aria-label", (currentLanguage === "zh" ? "查看证书详情：" : "View certificate details: ") + name);
+          const detailBtn = createElement("button", "text-button cert-detail-btn");
+          detailBtn.type = "button";
+          detailBtn.appendChild(createElement("span", "", currentLanguage === "zh" ? "查看详情" : "Details"));
+          detailBtn.appendChild(createArrowIcon());
+          detailBtn.addEventListener("click", () => openCertModal(cert));
+          card.appendChild(detailBtn);
         }
         card.appendChild(flip);
 
