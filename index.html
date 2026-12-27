@@ -4,7 +4,7 @@
 实习开关：showInternship = false 时隐藏，有真实实习后改为 true 并填写内容；友链开关：showFriends = false 时隐藏，补充真实友链后改为 true。作品开关：每个作品带 hidden 字段，true 隐藏、false 显示，当前启用 4 个、备用 21 个。
 精选金框：works-data.js 中 featured: true 的作品进入作品区顶部金框（最多 3 个，按日期新到旧取，不足显示"虚位以待"占位）；
 作品排序：作品区金框下方有"最新优先 / 最早优先"切换按钮。
-根目录与 assets 清单：index.html、works.html（下载中心页）、works-data.js（作品数据，主页与下载页共用）、assets/resume-zh.pdf（中文简历）、assets/resume-en.pdf（英文简历）、assets/p.jpg。
+根目录与 assets 清单：index.html、works.html（下载中心页）、works-data.js（作品数据，主页与下载页共用）、assets/resume-zh.pdf（中文简历）、assets/resume-en.pdf（英文简历）、assets/p.jpg、assets/certs/（证书证明材料 jpg，certs 数组的 proofs 引用；身份证号需涂抹后上传）。
 第 n 个作品文件：works/wn.pdf（分析报告）、works/en.xlsx（数据底稿）、works/fpn.pdf（个人复盘）、works/covers/cn.jpg（封面）。当前共 4 个作品。
 友链头像：covers/fn.png；当前友链模块默认隐藏，添加真实信息后开启。
 上传时必须保持文件与相对目录结构；新增作品时同步更新本清单。
@@ -193,27 +193,27 @@
     .section-heading { display: grid; gap: 14px; margin-bottom: 34px; }
     .section-label { display: flex; align-items: center; gap: 14px; color: var(--accent-primary); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
     .section-label::after { content: ""; height: 1px; flex: 1; background: var(--border-default); }
-    .section-title { color: var(--accent-primary); font-family: var(--font-serif); font-size: clamp(34px, 7vw, 54px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.18; text-wrap: balance; }
+    .section-title { color: var(--accent-primary); font-family: var(--font-serif); font-size: clamp(28px, 5.5vw, 42px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.18; text-wrap: balance; }
     .section-intro { max-width: 680px; color: var(--text-secondary); }
 
     /* 关于我：压缩纵向留白，让核心经历与作品更早出现 */
-    #about, #experience { padding: 56px 0; }
+    #about { padding: 40px 0 16px; }
+    #experience { padding: 16px 0 28px; }
+    #works { padding: 48px 0 28px; }
+    #certificates { padding: 28px 0 56px; }
+    #about .section-heading, #experience .section-heading { margin-bottom: 24px; }
     .about-grid { display: grid; gap: 28px; align-items: start; }
-    .about-photo { display: block; width: 100%; max-width: 300px; aspect-ratio: 4 / 5; object-fit: cover; filter: saturate(0.88) contrast(1.02); }
-    .about-copy { max-width: 720px; }
+    .about-photo { display: block; width: 100%; max-width: 220px; aspect-ratio: 4 / 5; object-fit: cover; filter: saturate(0.88) contrast(1.02); }
+    .about-copy { min-width: 0; }
     .about-lead { color: var(--accent-primary); font-family: var(--font-serif); font-size: clamp(25px, 5vw, 36px); line-height: 1.45; text-wrap: balance; }
     .about-paragraphs { display: grid; gap: 12px; margin-top: 18px; color: var(--text-secondary); line-height: 1.65; }
-    .about-facts { display: grid; gap: 0; margin-top: 22px; border-top: 1px solid var(--border-default); }
-    .about-fact { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border-default); font-size: 14px; }
-    .about-fact dt { color: var(--text-secondary); }
-    .about-fact dd { margin: 0; color: var(--text-primary); font-weight: 600; }
 
     /* 经历时间线 */
     .experience-groups { display: grid; gap: 40px; }
-    .experience-group-title { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; color: var(--accent-primary); font-size: 20px; font-weight: 700; }
+    .experience-group-title { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: var(--accent-primary); font-size: 20px; font-weight: 700; }
     .experience-group-title svg { width: 22px; height: 22px; }
     .timeline { list-style: none; }
-    .timeline-item { position: relative; display: grid; gap: 16px; padding: 0 0 38px 30px; }
+    .timeline-item { position: relative; display: grid; gap: 16px; padding: 0 0 26px 30px; }
     .timeline-item:last-child { padding-bottom: 0; }
     .timeline-item::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: -4px; width: 1px; background: #BFCBD2; }
     .timeline-item:last-child::before { bottom: auto; height: 1px; }
@@ -221,7 +221,7 @@
     .timeline-period { color: var(--text-secondary); font-size: 14px; font-weight: 600; letter-spacing: 0.03em; }
     .timeline-org { color: var(--accent-primary); font-size: 21px; font-weight: 700; }
     .timeline-role { margin-top: 3px; color: var(--text-primary); font-size: 16px; font-weight: 500; }
-    .timeline-points { display: grid; gap: 8px; margin-top: 14px; padding-left: 18px; color: var(--text-secondary); }
+    .timeline-points { display: grid; gap: 6px; margin-top: 10px; padding-left: 18px; color: var(--text-secondary); }
     .timeline-points li::marker { color: var(--accent-primary); }
 
     /* 作品：深色高亮区 */
@@ -263,19 +263,17 @@
     .works-more[hidden] { display: none; }
 
     /* 精选金框与作品排序 */
-    .works-featured { margin-bottom: 30px; padding: 22px; border: 1px solid rgba(201, 162, 39, 0.62); background: rgba(201, 162, 39, 0.07); }
-    .featured-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 18px; }
-    .featured-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid #C9A227; color: #E3C766; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; }
-    .featured-note { color: #D8E2E9; font-size: 13.5px; }
-    .featured-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .featured-slot { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px; background: var(--surface-page); border: 1px solid rgba(201, 162, 39, 0.5); color: var(--text-primary); }
-    .featured-slot.empty { align-items: center; justify-content: center; min-height: 200px; border-style: dashed; background: transparent; color: #E3C766; text-align: center; gap: 8px; }
+    .works-featured { margin-bottom: 22px; padding: 14px 18px; border: 1px solid rgba(201, 162, 39, 0.62); background: rgba(201, 162, 39, 0.07); }
+    .featured-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 12px; }
+    .featured-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; background: #C0392B; border: 1px solid #C0392B; color: #FFFFFF; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; }
+    .featured-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .featured-slot { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; background: var(--surface-page); border: 1px solid rgba(201, 162, 39, 0.5); color: var(--text-primary); }
+    .featured-slot.empty { align-items: center; justify-content: center; min-height: 128px; border-style: dashed; background: transparent; color: #E3C766; text-align: center; gap: 8px; }
     .featured-rank { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 2px 9px; background: #C9A227; color: #052139; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; }
     .featured-slot.empty .featured-rank { position: static; background: transparent; border: 1px solid #C9A227; color: inherit; font-size: 13px; }
     .featured-cover { aspect-ratio: 16 / 9; overflow: hidden; background: #E8EEF2; border-bottom: 1px solid var(--border-default); margin: -16px -16px 12px; }
     .featured-cover img { width: 100%; height: 100%; object-fit: cover; }
     .featured-empty-title { font-family: var(--font-serif); font-size: 20px; }
-    .featured-empty-desc { font-size: 12.5px; opacity: 0.85; }
     .featured-date { color: var(--text-secondary); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; }
     .featured-title { margin-top: 6px; color: var(--accent-primary); font-size: 16.5px; line-height: 1.45; }
     .featured-desc { margin-top: 6px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -299,12 +297,36 @@
     }
     @media (max-width: 420px) {
       .featured-note { display: none; }
-      .featured-empty-desc { display: none; }
     }
 
     /* 证书 */
-    .certs-grid { display: grid; gap: 16px; }
-    .cert-card { padding: 26px 22px; border-top: 1px solid #BFCBD2; background: transparent; }
+    .certs-grid { display: grid; gap: 16px; grid-auto-rows: 1fr; }
+    .cert-card { background: transparent; }
+    .cert-flip { perspective: 1200px; height: 100%; }
+    .cert-inner { display: grid; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .cert-front { grid-area: 1 / 1; padding: 26px 22px; border-top: 1px solid #BFCBD2; background: var(--surface-page); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; }
+    .cert-back { grid-area: 1 / 1; padding: 20px 22px; background: var(--primitive-navy); color: var(--primitive-paper); display: flex; flex-direction: column; gap: 10px; justify-content: center; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .cert-back-name { margin: 0 0 6px; font-size: 15px; font-weight: 700; line-height: 1.45; }
+    .cert-back-rows { display: grid; gap: 8px; margin: 0; }
+    .cert-back-rows > div { display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 13px; line-height: 1.5; }
+    .cert-back-rows dt { color: #C6D3DC; }
+    .cert-back-rows dd { margin: 0; font-weight: 600; }
+    @media (hover: hover) and (min-width: 900px) {
+      .cert-flip:hover .cert-inner, .cert-flip:focus-within .cert-inner { transform: rotateY(180deg); }
+    }
+    .cert-flip.is-flipped .cert-inner { transform: rotateY(180deg); }
+    .cert-back-open { align-self: flex-start; margin-top: 14px; min-height: 40px; font-size: 13px; color: #E9EFF4; }
+    .cert-back-open:hover { color: #FFFFFF; }
+    @media (hover: none) {
+      .cert-flip { cursor: pointer; }
+    }
+    .cert-modal-score { margin: 18px 0 0; color: var(--accent-primary); font-size: clamp(20px, 3vw, 26px); font-weight: 700; line-height: 1.45; }
+    .cert-modal-time { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; }
+    .cert-modal-proofs { display: grid; gap: 16px; margin-top: 20px; }
+    .cert-proof { margin: 0; }
+    .cert-proof a { display: block; border: 1px solid var(--border-default); border-radius: var(--radius-small); overflow: hidden; }
+    .cert-proof img { width: 100%; display: block; }
+    .cert-proof-cap { margin-top: 6px; color: var(--text-secondary); font-size: 13px; }
     .cert-icon { width: 34px; height: 34px; color: var(--accent-primary); }
     .cert-name { margin-top: 22px; color: var(--accent-primary); font-size: 19px; line-height: 1.45; }
     .cert-year { margin-top: 7px; color: var(--text-secondary); font-size: 14px; }
@@ -395,9 +417,13 @@
     @media (min-width: 768px) {
       .container { width: calc(100% - 64px); }
       .section { padding: 88px 0; }
-      #about, #experience { padding: 68px 0; }
+      #about { padding: 48px 0 20px; }
+      #experience { padding: 20px 0 36px; }
+      #works { padding: 56px 0 40px; }
+      #certificates { padding-top: 40px; }
+      #about .section-heading, #experience .section-heading { margin-bottom: 26px; }
       #friends { padding: 52px 0; }
-      .about-grid { grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.4fr); gap: 52px; }
+      .about-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 44px; }
       .about-grid.no-photo { grid-template-columns: 1fr; }
       .section-heading { margin-bottom: 42px; }
       #friends .section-heading { margin-bottom: 0; }
@@ -447,7 +473,6 @@
       .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero-actions .button { width: 100%; padding-inline: 10px; font-size: 14px; }
       .hero-actions .button:first-child, .hero-actions .button:last-child, .hero-actions .button-cta { grid-column: 1 / -1; }
-      .about-fact { grid-template-columns: 76px 1fr; }
       .contact-value { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -496,7 +521,7 @@
     :root { --ink-line: rgba(102, 122, 143, .5); }
     /* 锚点是"教育经历"组的子元素：桌面相对容器定位（标题右上方），手机相对组定位（组标题右侧） */
     #experience > .container { position: relative; z-index: 1; }
-    #ink-anchor { position: absolute; top: 28px; right: 0; width: min(400px, 32%); pointer-events: none; z-index: 0; }
+    #ink-anchor { position: absolute; top: 28px; right: 16px; width: min(300px, 25%); pointer-events: none; z-index: 0; }
     #ink-svg { display: block; width: 100%; height: auto; overflow: visible; }
     #ink-draw { fill: none; stroke: var(--ink-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
     #ink-guide { fill: none; stroke: none; }
@@ -536,11 +561,8 @@
 
       <nav class="nav-menu" id="navMenu" aria-label="主导航" data-zh-aria="主导航" data-en-aria="Main navigation">
         <a class="nav-link" href="#about" data-section="about" data-zh="关于我" data-en="About">关于我</a>
-        <a class="nav-link" href="#experience" data-section="experience" data-zh="经历" data-en="Experience">经历</a>
         <a class="nav-link" href="#works" data-section="works" data-zh="作品" data-en="Works">作品</a>
-        <a class="nav-link" href="#certificates" data-section="certificates" data-zh="证书" data-en="Credentials">证书</a>
-        <a class="nav-link" href="#skills" data-section="skills" data-zh="技能" data-en="Skills">技能</a>
-        <a class="nav-link" href="#friends" data-section="friends" data-zh="友链" data-en="Friends">友链</a>
+        <a class="nav-link" href="#certificates" data-section="certificates" data-zh="证书与技能" data-en="Credentials & Skills">证书与技能</a>
         <a class="nav-link" href="#contact" data-section="contact" data-zh="联系" data-en="Contact">联系</a>
       </nav>
 
@@ -602,19 +624,12 @@
           <div class="about-copy reveal">
             <p class="about-lead" data-zh="把报表差异拆成可验证的问题，再把业务原因落到可执行的建议。" data-en="Turning financial variances into questions worth investigating, and business insights into actionable recommendations.">把报表差异拆成可验证的问题，再把业务原因落到可执行的建议。</p>
             <div class="about-paragraphs">
-              <p data-zh="我不只关注指标升降，更关注指标背后的业务模式、资源约束与决策代价。" data-en="I look beyond changes in metrics to understand the business models, resource constraints and trade-offs behind them.">我不只关注指标升降，更关注指标背后的业务模式、资源约束与决策代价。</p>
-              <p data-zh="已完成四项独立公司与行业分析，覆盖电商、消费电子、休闲零食与游戏行业，方法与结论见下方作品区。" data-en="I have completed four independent company and industry studies spanning e-commerce, consumer electronics, snacks and gaming — see Selected Works below for methods and conclusions.">已完成四项独立公司与行业分析，覆盖电商、消费电子、休闲零食与游戏行业，方法与结论见下方作品区。</p>
-              <p data-zh="工具上以 Excel 多年度、多公司数据整理与公式化测算为主，Power BI 与 Python 持续学习中——让工具服务分析，而不是让图表替代判断。" data-en="Excel is my main tool for multi-year, multi-company data work and formula-driven analysis; Power BI and Python are works in progress — tools serve analysis, never replace judgment.">工具上以 Excel 多年度、多公司数据整理与公式化测算为主，Power BI 与 Python 持续学习中——让工具服务分析，而不是让图表替代判断。</p>
-              <p data-zh="我习惯在结论后补上证据边界和证伪条件，并在复盘中记录口径错误与推断过度之处；希望把这套纪律带进预算、经营跟踪与决策支持。" data-en="I make assumptions and analytical limits explicit, test conclusions against the evidence, and use retrospective reviews to sharpen my judgment — hoping to bring this discipline to budgeting, performance tracking and decision support.">我习惯在结论后补上证据边界和证伪条件，并在复盘中记录口径错误与推断过度之处；希望把这套纪律带进预算、经营跟踪与决策支持。</p>
+              <p data-zh="已完成四项独立公司与行业分析，方法与结论见下方作品区；分析不停在指标升降，更关注背后的业务模式与资源约束。" data-en="Four independent company and industry studies — methods and conclusions in Selected Works below. I look beyond metric movements to the business model and resource constraints behind them.">已完成四项独立公司与行业分析，方法与结论见下方作品区；分析不停在指标升降，更关注背后的业务模式与资源约束。</p>
+              <p data-zh="以 Excel 完成多年度、多公司数据整理与测算，正在用 Power BI、MySQL 补充取数与可视化链路；习惯在结论后标注证据边界与证伪条件，并在复盘中记录口径错误与推断过度之处。" data-en="Excel-based multi-year, multi-company data work and modeling, deepening Power BI and MySQL to complement data extraction and visualization. I note evidence limits and falsification criteria behind conclusions, and log calibration errors and overreach in retrospective reviews.">以 Excel 完成多年度、多公司数据整理与测算，正在用 Power BI、MySQL 补充取数与可视化链路；习惯在结论后标注证据边界与证伪条件，并在复盘中记录口径错误与推断过度之处。</p>
             </div>
-            <dl class="about-facts">
-              <div class="about-fact"><dt data-zh="所在城市" data-en="Location">所在城市</dt><dd data-zh="河南新乡" data-en="Xinxiang, Henan">河南新乡</dd></div>
-              <div class="about-fact"><dt data-zh="目标岗位" data-en="Target Role">目标岗位</dt><dd data-zh="财务分析 / 财务 BP" data-en="Financial Analyst / Finance Business Partner">财务分析 / 财务 BP</dd></div>
-              <div class="about-fact"><dt data-zh="当前状态" data-en="Current Status">当前状态</dt><dd data-zh="2028 届本科在读" data-en="Class of 2028 · Undergraduate">2028 届本科在读</dd></div>
-            </dl>
+            </div>
           </div>
         </div>
-      </div>
     </section>
 
     <section class="section section-subtle" id="experience" aria-labelledby="experienceTitle">
@@ -669,9 +684,9 @@
                   <h4 class="timeline-org" data-zh="河南师范大学" data-en="Henan Normal University">河南师范大学</h4>
                   <p class="timeline-role" data-zh="财务管理 · 本科" data-en="B.S. in Financial Management">财务管理 · 本科</p>
                   <ul class="timeline-points">
-                    <li data-zh="主修课程：财务管理、财务分析、高级财务会计、大数据分析与挖掘、审计学等" data-en="Relevant Coursework: Financial Management, Financial Analysis, Advanced Financial Accounting, Big Data Analysis and Mining, Auditing">主修课程：财务管理、财务分析、高级财务会计、大数据分析与挖掘、审计学等</li>
-                    <li data-zh="独立研究：完成 4 项公司 / 行业分析，覆盖电商、消费电子、休闲零食与游戏行业，附数据底稿与个人复盘。" data-en="Independent Research: Completed four company and industry research projects covering e-commerce, consumer electronics, snacks and gaming, each supported by a written report, analytical workpapers and a retrospective review.">独立研究：完成 4 项公司 / 行业分析，覆盖电商、消费电子、休闲零食与游戏行业，附数据底稿与个人复盘。</li>
-                    <li data-zh="分析训练：以公开年报与经营数据为材料，练习同业对比、费用拆解、现金流分析、情景测算与证伪指标设计。" data-en="Analytical Practice: Uses public annual reports and operating data for peer benchmarking, expense decomposition, cash-flow analysis, scenario modeling and falsification criteria.">分析训练：以公开年报与经营数据为材料，练习同业对比、费用拆解、现金流分析、情景测算与证伪指标设计。</li>
+                    <li data-zh="主修：财务管理、财务分析、高级财务会计、大数据分析与挖掘、审计学等" data-en="Coursework: Financial Management, Financial Analysis, Advanced Financial Accounting, Big Data Analysis, Auditing">主修：财务管理、财务分析、高级财务会计、大数据分析与挖掘、审计学等</li>
+                    <li data-zh="独立研究：4 项公司 / 行业分析（电商、消费电子、休闲零食、游戏），附报告、数据底稿与个人复盘。" data-en="Independent Research: Four company / industry studies (e-commerce, consumer electronics, snacks, gaming), each with a report, workpapers and a retrospective.">独立研究：4 项公司 / 行业分析（电商、消费电子、休闲零食、游戏），附报告、数据底稿与个人复盘。</li>
+                    <li data-zh="分析训练：同业对比、费用拆解、现金流分析、情景测算与证伪指标设计。" data-en="Analytical Practice: Peer benchmarking, expense decomposition, cash-flow analysis, scenario modeling and falsification criteria.">分析训练：同业对比、费用拆解、现金流分析、情景测算与证伪指标设计。</li>
                   </ul>
                 </div>
               </li>
@@ -687,12 +702,10 @@
         <div class="section-heading reveal">
           <p class="section-label" data-zh="下载作品 / SELECTED WORKS" data-en="DOWNLOADABLE WORKS / PORTFOLIO">下载作品 / SELECTED WORKS</p>
           <h2 class="section-title" id="worksTitle" data-zh="用作品证明分析能力" data-en="Evidence of analytical thinking">用作品证明分析能力</h2>
-          <p class="section-intro" data-zh="四项独立研究覆盖电商平台、消费电子、休闲零食与游戏行业；每项均附分析报告、数据底稿与个人复盘。" data-en="Four independent studies spanning e-commerce, consumer electronics, snacks and gaming, each with a report, supporting workpapers and a retrospective. Reports are written in Chinese.">四项独立研究覆盖电商平台、消费电子、休闲零食与游戏行业；每项均附分析报告、数据底稿与个人复盘。</p>
         </div>
         <div class="works-featured reveal">
           <div class="featured-head">
             <span class="featured-badge" data-zh="精选 · TOP 3" data-en="FEATURED · TOP 3">精选 · TOP 3</span>
-            <p class="featured-note" data-zh="我最自信的三份作品，优先展示；在 works-data.js 中把作品的 featured 改为 true 即可上榜。" data-en="My three most confident works, shown first. Set featured: true in works-data.js to fill a slot.">我最自信的三份作品，优先展示；在 works-data.js 中把作品的 featured 改为 true 即可上榜。</p>
           </div>
           <div class="featured-grid" id="featuredGrid"></div>
         </div>
@@ -714,21 +727,13 @@
     <section class="section section-subtle" id="certificates" aria-labelledby="certificatesTitle">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="section-label" data-zh="专业证书 / CREDENTIALS" data-en="CREDENTIALS / CERTIFICATES">专业证书 / CREDENTIALS</p>
+          <p class="section-label" data-zh="专业证书与技能 / CREDENTIALS &amp; SKILLS" data-en="CREDENTIALS &amp; SKILLS / CERTIFICATES">专业证书与技能 / CREDENTIALS &amp; SKILLS</p>
           <h2 class="section-title" id="certificatesTitle" data-zh="持续构建专业能力" data-en="A commitment to professional growth">持续构建专业能力</h2>
         </div>
         <div class="certs-grid" id="certsGrid"></div>
-      </div>
-    </section>
 
-    <section class="section" id="skills" aria-labelledby="skillsTitle">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="section-label" data-zh="技能 / CAPABILITIES" data-en="CAPABILITIES / SKILLS">技能 / CAPABILITIES</p>
-          <h2 class="section-title" id="skillsTitle" data-zh="专业判断与数据工具并重" data-en="Professional judgment, enabled by data tools">专业判断与数据工具并重</h2>
-          <p class="section-intro" data-zh="熟练度为当前自评，后续随学习与实践持续更新。" data-en="Skill levels are self-assessed and updated as I gain experience and develop my capabilities.">熟练度为当前自评，后续随学习与实践持续更新。</p>
-        </div>
-        <div class="skills-grid">
+        <h3 class="section-title" style="margin: 48px 0 30px; font-size: clamp(26px, 4.5vw, 34px);" data-zh="不断拓展实用技能" data-en="Continuously Expanding Practical Skills">不断拓展实用技能</h3>
+<div class="skills-grid">
           <div class="skill-group reveal">
             <h3 class="skill-group-title" data-zh="财务专业" data-en="Finance">财务专业</h3>
             <div class="skill-list">
@@ -845,6 +850,18 @@
     </section>
   </main>
 
+  <div class="modal-overlay" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="certModalTitle"></h3>
+        <button class="modal-close" id="certModalClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="cert-modal-score" id="certModalScore"></p>
+      <p class="cert-modal-time"><span id="certModalTimeLabel">时间</span>：<span id="certModalTime"></span></p>
+      <div class="cert-modal-proofs" id="certModalProofs"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="modal-overlay" id="workModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
@@ -878,13 +895,22 @@
        icon：图标名称，可选 award、cma、chart、language、computer、book。
     ========================================================== */
     const certs = [
-      { name: "初级会计专业技术资格", nameEn: "Junior Accounting Professional Title (China)", year: "2025 年", yearEn: "2025", icon: "award" },
-      { name: "CMA 美国注册管理会计师（全科通过）", nameEn: "CMA — Both Exam Parts Passed", year: "P1 450 · P2 450（满分 500）", yearEn: "Part 1: 450 · Part 2: 450 (out of 500)", icon: "cma",
-        desc: "IMA 颁发的管理会计资格，覆盖财务规划、绩效与分析、战略财务管理，面向企业内部经营决策。", descEn: "Institute of Management Accountants certification covering planning, performance, analytics and strategic financial management — oriented to internal business decision-making." },
-      { name: "CDA L2 数据分析师", nameEn: "CDA Level II Data Analyst", year: "2026 年", yearEn: "2026", icon: "chart",
-        desc: "数据分析师等级认证（L2 为进阶级），覆盖数据清洗、建模、可视化与业务解读，面向经营分析场景。", descEn: "China's tiered data-analyst certification (Level II, proficiency tier) covering data preparation, modeling, visualization and business interpretation." },
-      { name: "大学英语四级（CET-4）", nameEn: "College English Test Band 4 (CET-4)", year: "2025 年", yearEn: "2025", icon: "language" },
-      { name: "全国计算机二级", nameEn: "National Computer Rank Examination (NCRE), Level 2", year: "2025 年", yearEn: "2025", icon: "computer" },
+      { name: "初级会计专业技术资格", nameEn: "Junior Accounting Professional Title (China)", year: "2025.05", yearEn: "May 2025", icon: "award",
+        score: "经济法基础 75 分 · 初级会计实务 86 分", scoreEn: "Economic Law 75 · Introductory Accounting Practice 86",
+        proofs: [{ label: "成绩查询记录", labelEn: "Score Record", path: "assets/certs/chukuai.jpg" }] },
+      { name: "CMA 美国注册管理会计师（全科通过）", nameEn: "CMA — Both Exam Parts Passed", year: "2026.07", yearEn: "Jul 2026", icon: "cma",
+        score: "P1 450 · P2 450（满分 500）", scoreEn: "Part 1: 450 · Part 2: 450 (out of 500)",
+        proofs: [{ label: "IMA 官方成绩记录", labelEn: "IMA Official Score Record", path: "assets/certs/cma.jpg" }] },
+      { name: "CDA L2 数据分析师", nameEn: "CDA Level II Data Analyst", year: "2026.08", yearEn: "Aug 2026", icon: "chart",
+        score: "LEVEL II：B 等", scoreEn: "Level II: Grade B",
+        proofs: [{ label: "证书", labelEn: "Certificate", path: "assets/certs/cda-cert.jpg" },
+                 { label: "成绩记录", labelEn: "Score Record", path: "assets/certs/cda-score.jpg" }] },
+      { name: "大学英语四级（CET-4）", nameEn: "College English Test Band 4 (CET-4)", year: "2025.06", yearEn: "Jun 2025", icon: "language",
+        score: "总分 474 · 听力 154 · 阅读 195 · 写作翻译 125", scoreEn: "Total 474 · Listening 154 · Reading 195 · Writing & Translation 125",
+        proofs: [{ label: "成绩报告单", labelEn: "Score Report", path: "assets/certs/cet4.jpg" }] },
+      { name: "全国计算机二级", nameEn: "National Computer Rank Examination (NCRE), Level 2", year: "2025.03", yearEn: "Mar 2025", icon: "computer",
+        score: "二级 MS Office 高级应用与设计 · 良好", scoreEn: "Level 2 MS Office Advanced Application & Design · Good",
+        proofs: [{ label: "成绩查询记录", labelEn: "Score Record", path: "assets/certs/ncre.jpg" }] },
       { name: "CPA 备考中", nameEn: "Preparing for the Chinese CPA (CICPA) Exams", year: "会计 / 税法", yearEn: "Accounting / Taxation", icon: "book" }
     ];
 
@@ -920,7 +946,7 @@
     const toast = document.getElementById("toast");
     const internshipGroup = document.getElementById("internshipGroup");
     const friendsSection = document.getElementById("friends");
-    const friendsNavLink = document.querySelector('.nav-link[data-section="friends"]');
+    const friendsNavLink = document.querySelector('.nav-link[data-section="friends"]'); // 友链已从导航移除，可能为 null
     internshipGroup.hidden = !showInternship;
 
     function getStoredLanguage() {
@@ -1061,10 +1087,8 @@
         if (!work) {
           slot.classList.add("empty");
           const title = createElement("p", "featured-empty-title", currentLanguage === "zh" ? "虚位以待" : "Open Slot");
-          const hint = createElement("p", "featured-empty-desc", currentLanguage === "zh"
-            ? "在 works-data.js 中把作品的 featured 改为 true"
-            : "Set featured: true for a work in works-data.js");
-          slot.append(rank, title, hint);
+          // 上榜方法见 works-data.js 顶部注释：把对应作品的 featured 改为 true（此处前端不再显示提示）
+          slot.append(rank, title);
           featuredGrid.appendChild(slot);
           continue;
         }
@@ -1239,8 +1263,11 @@
     function renderCerts() {
       certsGrid.replaceChildren();
       certs.forEach((cert, index) => {
+        const hasDetail = Boolean(cert.score || (Array.isArray(cert.proofs) && cert.proofs.length > 0));
+        const name = currentLanguage === "zh" ? cert.name : cert.nameEn;
         const card = createElement("article", "cert-card reveal");
         card.style.transitionDelay = `${(index % 3) * 60}ms`;
+
         const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         icon.setAttribute("class", "cert-icon");
         icon.setAttribute("viewBox", "0 0 24 24");
@@ -1251,21 +1278,116 @@
         icon.setAttribute("stroke-linejoin", "round");
         icon.setAttribute("aria-hidden", "true");
         icon.innerHTML = certificateIcons[cert.icon] || certificateIcons.award;
-        const name = createElement("h3", "cert-name", currentLanguage === "zh" ? cert.name : cert.nameEn);
-        const year = createElement("p", "cert-year", currentLanguage === "zh" ? cert.year : cert.yearEn);
-        card.append(icon, name, year);
-        if (cert.desc) {
-          card.appendChild(createElement("p", "cert-desc", currentLanguage === "zh" ? cert.desc : cert.descEn));
+
+        const yearText = currentLanguage === "zh" ? cert.year : cert.yearEn;
+        const scoreText = currentLanguage === "zh" ? (cert.score || "") : (cert.scoreEn || cert.score || "");
+        const front = createElement("div", "cert-front");
+        front.append(icon, createElement("h3", "cert-name", name), createElement("p", "cert-year", yearText));
+
+        if (!hasDetail) {
+          card.appendChild(front);
+          certsGrid.appendChild(card);
+          return;
         }
+
+
+        /* 背面概览：证书名称（防滚动误触翻面后不知道是哪张）+ 时间 / 分数 */
+        const back = createElement("div", "cert-back");
+        back.appendChild(createElement("p", "cert-back-name", name));
+        const rows = createElement("dl", "cert-back-rows");
+        const timeRow = createElement("div");
+        timeRow.append(
+          createElement("dt", "", currentLanguage === "zh" ? "时间" : "Date"),
+          createElement("dd", "", yearText)
+        );
+        const scoreRow = createElement("div");
+        scoreRow.append(
+          createElement("dt", "", currentLanguage === "zh" ? "分数" : "Score"),
+          createElement("dd", "", scoreText)
+        );
+        rows.append(timeRow, scoreRow);
+        back.appendChild(rows);
+
+        /* 弹窗入口放背面：正面在悬停/点按翻面前不可交互，按钮必须随背面出现 */
+        const backOpen = createElement("button", "text-button cert-back-open");
+        backOpen.type = "button";
+        backOpen.appendChild(createElement("span", "", currentLanguage === "zh" ? "查看详情" : "Details"));
+        backOpen.appendChild(createArrowIcon());
+        backOpen.addEventListener("click", event => {
+          event.stopPropagation();
+          openCertModal(cert);
+        });
+        back.appendChild(backOpen);
+
+        const flip = createElement("div", "cert-flip");
+        const inner = createElement("div", "cert-inner");
+        inner.append(front, back);
+        flip.appendChild(inner);
+        /* 触屏设备没有悬停：点按翻面，再点背面的"查看详情"进弹窗 */
+        if (window.matchMedia("(hover: none)").matches) {
+          flip.addEventListener("click", () => flip.classList.toggle("is-flipped"));
+          flip.setAttribute("role", "button");
+          flip.setAttribute("tabindex", "0");
+          flip.setAttribute("aria-label", (currentLanguage === "zh" ? "查看证书详情：" : "View certificate details: ") + name);
+        }
+        card.appendChild(flip);
+
         certsGrid.appendChild(card);
       });
       observeReveals(certsGrid);
     }
 
+    /* 证书弹窗：时间 + 分数 + 证明材料图片（点击看大图） */
+    const certModal = document.getElementById("certModal");
+    const certModalTitle = document.getElementById("certModalTitle");
+    const certModalTime = document.getElementById("certModalTime");
+    const certModalScore = document.getElementById("certModalScore");
+    const certModalProofs = document.getElementById("certModalProofs");
+
+    function openCertModal(cert) {
+      certModalTitle.textContent = currentLanguage === "zh" ? cert.name : cert.nameEn;
+      document.getElementById("certModalTimeLabel").textContent = currentLanguage === "zh" ? "时间" : "Date";
+      certModalTime.textContent = currentLanguage === "zh" ? cert.year : cert.yearEn;
+      certModalScore.textContent = currentLanguage === "zh" ? (cert.score || "") : (cert.scoreEn || cert.score || "");
+      certModalProofs.replaceChildren();
+      (cert.proofs || []).forEach(proof => {
+        const label = currentLanguage === "zh" ? proof.label : (proof.labelEn || proof.label);
+        const fig = createElement("figure", "cert-proof");
+        const link = createElement("a");
+        link.href = proof.path;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", (currentLanguage === "zh" ? "查看大图：" : "View full size: ") + label);
+        const img = document.createElement("img");
+        img.src = proof.path;
+        img.alt = label;
+        img.loading = "lazy";
+        link.appendChild(img);
+        fig.append(link, createElement("figcaption", "cert-proof-cap", label));
+        certModalProofs.appendChild(fig);
+      });
+      certModal.hidden = false;
+      requestAnimationFrame(() => certModal.classList.add("is-open"));
+    }
+
+    function closeCertModal() {
+      certModal.classList.remove("is-open");
+      window.setTimeout(() => { certModal.hidden = true; }, 200);
+    }
+
+    document.getElementById("certModalClose").addEventListener("click", closeCertModal);
+    certModal.addEventListener("click", event => {
+      if (event.target === certModal) closeCertModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !certModal.hidden) closeCertModal();
+    });
+
+
     function renderFriends() {
       const shouldShowFriends = showFriends && friends.length > 0;
       friendsSection.hidden = !shouldShowFriends;
-      friendsNavLink.hidden = !shouldShowFriends;
+      if (friendsNavLink) friendsNavLink.hidden = !shouldShowFriends;
       friendsGrid.replaceChildren();
       if (!shouldShowFriends) return;
       friends.forEach((friend, index) => {
